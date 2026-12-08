@@ -118,6 +118,37 @@ def test_work_pagination_and_author_filter(monkeypatch):
     assert h.json.call_count == 2
 
 
+@pytest.mark.parametrize("continuation", [None, [], ["W1"]])
+def test_incomplete_works_list_refuses_partial_inventory(monkeypatch, continuation):
+    monkeypatch.setenv("OPENALEX_API_KEY", "test-only")
+    item = {"id": "W1", "authorships": [{"author": {"id": "A1"}}]}
+    pages = [
+        {
+            "results": [item],
+            "meta": {"count": 2, "next_cursor": "next" if continuation is not None else None},
+        }
+    ]
+    if continuation is not None:
+        pages.append({"results": [item for _ in continuation], "meta": {"next_cursor": None}})
+    http = Mock()
+    http.json.side_effect = pages
+    with pytest.raises(AccessError, match="received 1 of 2 expected works"):
+        works(http, Author(id="A1", name="Synthetic"))
+
+
+def test_overlapping_pages_keep_fetching_until_all_distinct_works_arrive(monkeypatch):
+    monkeypatch.setenv("OPENALEX_API_KEY", "test-only")
+    http = Mock()
+    http.json.side_effect = [
+        {
+            "results": [{"id": wid, "authorships": [{"author": {"id": "A1"}}]}],
+            "meta": {"count": 2, "next_cursor": cursor},
+        }
+        for wid, cursor in [("W1", "next"), ("W1", "last"), ("W2", None)]
+    ]
+    assert [w.id for w in works(http, Author(id="A1", name="Synthetic"))] == ["W1", "W2"]
+
+
 def test_unconfirmed_name_never_resolves_works():
     h = Mock()
     h.json.return_value = {"results": [{"id": "A1", "display_name": "Synthetic"}]}

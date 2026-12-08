@@ -80,8 +80,8 @@ def _authorship_ids(record):
 def works(http: Transport, author: Author) -> list[Work]:
     cursor = "*"
     seen = set()
-    result = []
-    fetched = 0
+    result: dict[str, Work] = {}
+    expected = None
     while cursor:
         if cursor in seen:
             raise AccessError("OpenAlex repeated its pagination cursor")
@@ -142,38 +142,40 @@ def works(http: Transport, author: Author) -> list[Work]:
                 ),
                 None,
             )
-            result.append(
-                Work(
-                    id=r["id"],
-                    title=r.get("title") or "",
-                    author_id=author.id,
-                    year=r.get("publication_year"),
-                    doi=doi(r.get("doi")) or None,
-                    pmcid=pmc_id,
-                    arxiv_id=arxiv.group(1) if arxiv else None,
-                    venue=((r.get("primary_location") or {}).get("source") or {}).get(
-                        "display_name", ""
-                    ),
-                    topic_id=(r.get("primary_topic") or {}).get("id"),
-                    oa_urls=[
-                        loc["pdf_url"]
-                        for loc in locations
-                        if loc.get("is_oa") and loc.get("pdf_url")
-                    ],
-                )
+            result[r["id"]] = Work(
+                id=r["id"],
+                title=r.get("title") or "",
+                author_id=author.id,
+                year=r.get("publication_year"),
+                doi=doi(r.get("doi")) or None,
+                pmcid=pmc_id,
+                arxiv_id=arxiv.group(1) if arxiv else None,
+                venue=((r.get("primary_location") or {}).get("source") or {}).get(
+                    "display_name", ""
+                ),
+                topic_id=(r.get("primary_topic") or {}).get("id"),
+                oa_urls=[
+                    loc["pdf_url"] for loc in locations if loc.get("is_oa") and loc.get("pdf_url")
+                ],
             )
-        fetched += len(page["results"])
         cursor = page.get("meta", {}).get("next_cursor")
         total = page.get("meta", {}).get("count")
-        if total is not None and fetched >= total:
+        if total is not None:
+            expected = max(expected or 0, total)
+        if expected is not None and len(result) >= expected:
             break
-        if not page["results"]:
+        if not cursor or not page["results"]:
+            if expected is not None:
+                raise AccessError(
+                    f"Incomplete OpenAlex works list: received {len(result)} of {expected} "
+                    "expected works by distinct ID. Retry the run."
+                )
             break
         if cursor and not os.getenv("OPENALEX_API_KEY"):
             raise AccessError(
                 "Full works pagination requires OPENALEX_API_KEY; partial lists are not accepted."
             )
-    return list({w.id: w for w in result}.values())
+    return list(result.values())
 
 
 class Collector:

@@ -64,6 +64,19 @@ def resolve(http: Transport, *, name=None, orcid=None, openalex_id=None) -> list
     ]
 
 
+def _authorship_ids(record):
+    """Yield only explicit author IDs from the provider's byline."""
+    rows = record.get("authorships")
+    if not isinstance(rows, list):
+        return
+    for row in rows:
+        author = row.get("author") if isinstance(row, dict) else None
+        if isinstance(author, dict):
+            ident = author.get("id")
+            if isinstance(ident, str) and ident:
+                yield ident
+
+
 def works(http: Transport, author: Author) -> list[Work]:
     cursor = "*"
     seen = set()
@@ -99,9 +112,7 @@ def works(http: Transport, author: Author) -> list[Work]:
                 if complete.get("id") != r["id"]:
                     raise AccessError("OpenAlex full-work identifier mismatch")
                 r = complete
-            if not any(
-                a.get("author", {}).get("id") == author.id for a in r.get("authorships", [])
-            ):
+            if author.id not in _authorship_ids(r):
                 raise AccessError("OpenAlex returned a work without a confirmed author link")
             ids = r.get("ids") or {}
             locations = r.get("locations") or []
@@ -438,10 +449,8 @@ class Collector:
         if not isinstance(meta, dict) or str(meta.get("id") or "").rsplit("/", 1)[-1] != ident:
             raise ValueError("OpenAlex PDF work identifier mismatch")
         if not any(
-            str((row.get("author") or {}).get("id") or "").rsplit("/", 1)[-1]
-            == w.author_id.rsplit("/", 1)[-1]
-            for row in (meta.get("authorships") or [])
-            if isinstance(row, dict)
+            author_id.rsplit("/", 1)[-1] == w.author_id.rsplit("/", 1)[-1]
+            for author_id in _authorship_ids(meta)
         ):
             raise ValueError("OpenAlex PDF author link could not be confirmed")
         if w.doi and meta.get("doi") and doi(meta["doi"]) != w.doi:

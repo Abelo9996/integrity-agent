@@ -156,6 +156,29 @@ def test_pmc_location_resolves_missing_external_identifier():
     assert works(h, Author(id="A1", name="Synthetic"))[0].pmcid == "PMC999999999"
 
 
+def test_works_accepts_a_confirmed_author_after_an_incomplete_coauthor():
+    h = Mock()
+    h.json.return_value = {
+        "results": [
+            {"id": "W1", "authorships": [None, {"author": None}, {"author": {"id": "A1"}}]}
+        ],
+        "meta": {"count": 1},
+    }
+    result = works(h, Author(id="A1", name="Synthetic"))
+    assert [(w.id, w.author_id) for w in result] == [("W1", "A1")]
+
+
+@pytest.mark.parametrize("byline", [None, [None, {"author": None}, {"author": {"id": "A2"}}]])
+def test_works_refuses_incomplete_byline_without_confirmed_author(byline):
+    h = Mock()
+    h.json.return_value = {
+        "results": [{"id": "W1", "authorships": byline}],
+        "meta": {"count": 1},
+    }
+    with pytest.raises(AccessError, match="without a confirmed author link"):
+        works(h, Author(id="A1", name="Synthetic"))
+
+
 def test_truncated_byline_is_expanded_before_author_verification():
     h = Mock()
     h.json.side_effect = [

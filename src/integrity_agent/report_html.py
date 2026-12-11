@@ -100,7 +100,7 @@ def _dashboard(report, root):
     for event in report["detector_coverage"]:
         check_events.setdefault(event["work_id"], []).append(event)
     parts = [
-        '<section><div class="view overview" id="summary">',
+        '<section><div class="view overview" id="summary" tabindex="-1">',
         render_file_review(report, root),
         '<details id="queue"><summary>Paper-by-paper check matrix</summary><div class="detail-body">',
         '<div class="matrix-legend" aria-label="Coverage symbols">',
@@ -272,7 +272,7 @@ def render_report(report: dict, root: Path) -> str:
         )
     parts.append(_dashboard(report, root))
     parts.append(
-        '<section><div class="view" id="results"><div class="section-heading"><div><p class="eyebrow">Source-linked detector outputs</p><h2>Evidence library</h2></div>'
+        '<section><div class="view" id="results" tabindex="-1"><div class="section-heading"><div><p class="eyebrow">Source-linked detector outputs</p><h2>Evidence library</h2></div>'
         '<a href="#summary">Back to overview</a></div>'
         '<p class="view-intro">Open a category to inspect exact statements, sources and limitations. Result counts are not independent issue counts.</p>'
     )
@@ -299,7 +299,7 @@ def render_report(report: dict, root: Path) -> str:
         '<p class="verification-note">Verified = source references and file hashes checked. It does not mean expert-confirmed.</p></div></section>'
     )
     parts.append(
-        '<section><div class="view" id="audit"><div class="section-heading"><div><p class="eyebrow">Limits and provenance</p><h2>Coverage &amp; sources</h2></div><a href="#summary">Back to overview</a></div>'
+        '<section><div class="view" id="audit" tabindex="-1"><div class="section-heading"><div><p class="eyebrow">Limits and provenance</p><h2>Coverage &amp; sources</h2></div><a href="#summary">Back to overview</a></div>'
     )
     parts.append(_coverage_details(report))
     parts.append(
@@ -466,7 +466,7 @@ function revealHash(){
   while(node){if(node.tagName==='DETAILS')node.open=true;node=node.parentElement;}
   if(location.hash){
     target.scrollIntoView({block:'start'});
-    if(target.matches('.file-section[tabindex="-1"]'))target.focus({preventScroll:true});
+    if(target.matches('[tabindex="-1"]'))target.focus({preventScroll:true});
   }
 }
 window.addEventListener('hashchange',revealHash);

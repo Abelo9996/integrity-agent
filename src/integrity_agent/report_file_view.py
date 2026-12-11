@@ -143,7 +143,9 @@ def render_file_review(report: dict, root: Path) -> str:
         work = works[row["work_id"]]
         anchor = stable_id("notice", work["id"])
         parts.append(f'<article class="file-row" id="{anchor}"><div><h3>{esc(work["title"])}</h3>')
-        parts.append("<p>" + _doi_link(work["doi"], "Original paper", work["title"]) + "</p></div><div>")
+        parts.append(
+            "<p>" + _doi_link(work["doi"], "Original paper", work["title"]) + "</p></div><div>"
+        )
         seen = set()
         for fid in row["notice_ids"]:
             f = findings[fid]

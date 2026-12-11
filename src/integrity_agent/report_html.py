@@ -466,7 +466,10 @@ function revealHash(){
   while(node){if(node.tagName==='DETAILS')node.open=true;node=node.parentElement;}
   if(location.hash){
     target.scrollIntoView({block:'start'});
-    if(target.matches('[tabindex="-1"]'))target.focus({preventScroll:true});
+    const focusTarget=target.matches('[tabindex="-1"]')
+      ? target
+      : target.closest('details')?.querySelector(':scope > summary');
+    focusTarget?.focus({preventScroll:true});
   }
 }
 window.addEventListener('hashchange',revealHash);

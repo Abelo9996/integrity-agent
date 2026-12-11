@@ -20,8 +20,9 @@ def render_snapshot(report: dict) -> str:
         else review["explanation"]
     )
     parts = [
-        '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title">',
+        '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="group" aria-labelledby="title">',
         f'<title id="title">{html.escape(headline)}</title>',
+        '<style>a:focus rect{stroke:#145d68;stroke-width:3}</style>',
         "<metadata>" + html.escape(json.dumps(report["reading_summary"])) + "</metadata>",
         '<rect width="1200" height="630" fill="#f5f5f2"/>',
     ]

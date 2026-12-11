@@ -294,8 +294,10 @@ def test_vector_summary_preserves_verified_data_links_and_visible_cards(tmp_path
         "Synthetic correction recorded.",
         measurements={"type": "correction"},
     )
+    missing = source(tmp_path, work.id, "absent")
+    (tmp_path / "absent.txt").unlink()
     bad = finding("D2", "synthetic", "strong", ["w"], ["absent"], "Unsupported statement.")
-    report = write_report(tmp_path, author, [work], [a], [good, bad], [])
+    report = write_report(tmp_path, author, [work], [a, missing], [good, bad], [])
     svg_bytes = (tmp_path / "summary.svg").read_bytes()
     svg = etree.fromstring(svg_bytes)
     ns = {"s": "http://www.w3.org/2000/svg"}
@@ -304,6 +306,8 @@ def test_vector_summary_preserves_verified_data_links_and_visible_cards(tmp_path
     assert metadata["cards"][0]["finding_ids"] == [good.id]
     assert bad.id not in svg_bytes.decode()
     assert not svg.xpath("//s:script", namespaces=ns)
+    assert svg.attrib["role"] == "group"
+    assert "a:focus rect" in svg.xpath("string(s:style)", namespaces=ns)
     page = html.fromstring((tmp_path / "report.html").read_text())
     for link in svg.xpath("//s:a/@href", namespaces=ns):
         assert link.startswith("report.html#")

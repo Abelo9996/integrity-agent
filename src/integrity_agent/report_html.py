@@ -464,7 +464,10 @@ function revealHash(){
   showView(view);
   let node=target;
   while(node){if(node.tagName==='DETAILS')node.open=true;node=node.parentElement;}
-  if(location.hash)target.scrollIntoView({block:'start'});
+  if(location.hash){
+    target.scrollIntoView({block:'start'});
+    if(target.matches('.file-section[tabindex="-1"]'))target.focus({preventScroll:true});
+  }
 }
 window.addEventListener('hashchange',revealHash);
 document.addEventListener('DOMContentLoaded',revealHash);

@@ -407,6 +407,8 @@ def test_file_view_links_exact_inputs_and_notice_without_flagging_parent(tmp_pat
     ]
     page = html.fromstring((output / "report.html").read_bytes())
     flagged = page.get_element_by_id("files-flagged")
+    for anchor in ("files-flagged", "files-notices", "files-checked"):
+        assert page.get_element_by_id(anchor).get("tabindex") == "-1"
     assert flagged.xpath(".//img/@src") == ["evidence/synthetic.png"]
     assert "../data/figure.png" in flagged.xpath(".//a/@href")
     assert "original #1.pdf" not in flagged.text_content()

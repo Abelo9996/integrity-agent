@@ -159,7 +159,7 @@ def test_notice_context_is_labeled_as_title_cue_and_keeps_matching_ids(tmp_path)
 
 def test_priority_order_collapsed_evidence_and_every_internal_link_resolves(tmp_path):
     author = Author(id="author", name="Synthetic <researcher>")
-    work = Work(id="w", title="Synthetic work", author_id=author.id)
+    work = Work(id="w", title='Synthetic <work> "A"', author_id=author.id, doi="10.1234/example")
     a = source(tmp_path, work.id, "a")
     findings = [
         finding("D2", "synthetic-test", tier, ["w"], ["a"], f"Synthetic {tier} result.")
@@ -186,6 +186,9 @@ def test_priority_order_collapsed_evidence_and_every_internal_link_resolves(tmp_
     assert page.xpath('//details[@class="result"]')
     assert len(page.xpath('//details[@class="result"]')) == 3
     assert page.xpath("//h1/text()") == [author.name]
+    assert page.xpath('//a[@href="https://doi.org/10.1234/example"]/@aria-label') == [
+        f"Open publication DOI for {work.title}"
+    ]
     for f in findings:
         assert f.id in page.text_content()
     assert report["verification"] == {"accepted": 3, "rejected": []}

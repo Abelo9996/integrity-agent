@@ -157,7 +157,8 @@ def _dashboard(report, root):
             parts.append('</span></summary><div class="detail-body">')
             if work["doi"]:
                 parts.append(
-                    f'<p><a href="https://doi.org/{esc(quote(work["doi"], safe="/"))}">Open publication DOI</a></p>'
+                    f'<p><a href="https://doi.org/{esc(quote(work["doi"], safe="/"))}" '
+                    f'aria-label="Open publication DOI for {esc(work["title"])}">Open publication DOI</a></p>'
                 )
             for f in supporting:
                 title = (

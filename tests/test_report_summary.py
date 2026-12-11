@@ -277,6 +277,8 @@ def test_overview_prioritizes_unique_papers_and_links_to_evidence(tmp_path):
     assert all(f.id not in overview.text_content() for f in findings)
     assert len(report["reading_summary"]["cards"]) == 4
     assert page.xpath("//a[@data-view]/@data-view") == ["summary", "results", "audit"]
+    for view_id in ("summary", "results", "audit"):
+        assert page.get_element_by_id(view_id).attrib["tabindex"] == "-1"
 
 
 def test_vector_summary_preserves_verified_data_links_and_visible_cards(tmp_path):

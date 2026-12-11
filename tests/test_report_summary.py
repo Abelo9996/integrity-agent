@@ -415,6 +415,11 @@ def test_file_view_links_exact_inputs_and_notice_without_flagging_parent(tmp_pat
         },
     ]
     page = html.fromstring((output / "report.html").read_bytes())
+    notices = page.get_element_by_id("files-notices")
+    assert notices.xpath('.//a[starts-with(@href, "https://doi.org/")]/@aria-label') == [
+        "Original paper for Synthetic paper",
+        "Open retraction notice for Synthetic paper",
+    ]
     flagged = page.get_element_by_id("files-flagged")
     for anchor in ("files-flagged", "files-notices", "files-checked"):
         assert page.get_element_by_id(anchor).get("tabindex") == "-1"

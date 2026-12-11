@@ -88,7 +88,7 @@ def render_file_review(report: dict, root: Path) -> str:
         f'<a href="#files-checked"><strong>{len(checked)}</strong> Sources used for checks</a></div>'
     )
     parts.append(
-        '<section class="file-section" id="files-flagged"><h2>Files that warrant review</h2>'
+        '<section class="file-section" id="files-flagged" tabindex="-1"><h2>Files that warrant review</h2>'
     )
     if not flags:
         parts.append("<p>No detector output reached review or strong tier.</p>")
@@ -116,7 +116,7 @@ def render_file_review(report: dict, root: Path) -> str:
         parts.append(
             f'<a href="#{finding_anchor(fid)}">See detector evidence and finding IDs</a></article>'
         )
-    parts.append('</section><section class="file-section" id="files-notices">')
+    parts.append('</section><section class="file-section" id="files-notices" tabindex="-1">')
     parts.append(
         f'<h2>Publisher notices <span class="section-count">{len(work_review["publication_action_work_ids"])}</span></h2>'
     )
@@ -172,7 +172,7 @@ def render_file_review(report: dict, root: Path) -> str:
         parts.append("</details>")
     if not action_rows:
         parts.append("<p>No identifier-linked publication actions recorded.</p>")
-    parts.append('</section><section class="file-section" id="files-checked">')
+    parts.append('</section><section class="file-section" id="files-checked" tabindex="-1">')
     parts.append(
         f'<h2>Files used for checks <span class="section-count">{len(checked)}</span></h2>'
     )

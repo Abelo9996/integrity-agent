@@ -437,3 +437,30 @@ def test_file_view_links_exact_inputs_and_notice_without_flagging_parent(tmp_pat
         "https://doi.org/10.0000/notice",
         "../data/publisher-notice.pdf",
     } <= set(notice_links)
+
+
+def test_grouped_finding_anchor_can_receive_focus(tmp_path):
+    from integrity_agent.report_file_view import finding_anchor
+    from integrity_agent.report_html import _finding
+
+    records = {
+        ident: dict(
+            id=ident,
+            statement="Source finding",
+            tier="info",
+            detector="D2",
+            evidence_files=[],
+            limitations=[],
+            parameters={},
+            measurements={},
+        )
+        for ident in ("primary", "also-matches")
+    }
+    group = dict(
+        representative_id="primary", finding_ids=list(records), work_ids=[], artifact_ids=[]
+    )
+    page = html.fromstring(_finding(group, records, {}, {}))
+    exact = page.get_element_by_id(finding_anchor("also-matches"))
+    assert exact.tag == "li"
+    assert exact.get("tabindex") == "-1"
+    assert exact.text_content() == "also-matches"

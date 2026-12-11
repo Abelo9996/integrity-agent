@@ -51,7 +51,7 @@ def _finding(group, known_findings, known_works, known_artifacts):
     parts.append("</ul><p>Finding IDs (unchanged detector outputs):</p><ul>")
     for fid in group["finding_ids"]:
         # Each raw ID has a reachable anchor even when equivalent evidence is grouped.
-        anchor = "" if fid == f["id"] else f' id="{finding_anchor(fid)}"'
+        anchor = "" if fid == f["id"] else f' id="{finding_anchor(fid)}" tabindex="-1"'
         parts.append(f"<li{anchor}><code>{esc(fid)}</code></li>")
     parts.append(
         "</ul><pre>"

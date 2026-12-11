@@ -173,7 +173,11 @@ def test_priority_order_collapsed_evidence_and_every_internal_link_resolves(tmp_
     assert brief["outcome"]["state"] == "review_required"
     assert brief["outcome"]["finding_ids"] == brief["priority_finding_ids"]
     assert brief["outcome"]["artifact_ids"] == ["a"]
-    page = html.fromstring((tmp_path / "report.html").read_text())
+    rendered = (tmp_path / "report.html").read_text()
+    page = html.fromstring(rendered)
+    assert '[tabindex="-1"]:focus-visible' in rendered
+    for section in ("results", "files-flagged", "files-notices", "files-checked"):
+        assert page.xpath(f'//*[@id="{section}"]/@tabindex') == ["-1"]
     ids = page.xpath("//*[@id]/@id")
     assert len(ids) == len(set(ids))
     for href in page.xpath('//a[starts-with(@href,"#")]/@href'):

@@ -440,7 +440,7 @@ a:focus-visible,summary:focus-visible,[tabindex="-1"]:focus-visible{outline:3px 
     .file-shortcuts a { padding: 8px; }
     .file-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
     .paper-row > summary { grid-template-columns: minmax(0, 1fr); }
-    .paper-cells { max-width: 270px; }
+    .paper-cells { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 270px; }
     .detail-body { padding: 8px 12px 12px; }
     .category > summary { flex-wrap: wrap; }
 }

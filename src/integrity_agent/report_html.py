@@ -391,7 +391,7 @@ footer{display:flex;align-items:center;gap:9px;font-size:11px;line-height:1.4;co
 footer svg{width:16px;height:16px}
 .skip-link{position:absolute;left:12px;top:-70px;padding:12px;background:var(--paper);z-index:3}
 .skip-link:focus{top:8px}
-a:focus-visible,summary:focus-visible{outline:3px solid #387b89;outline-offset:4px}
+a:focus-visible,summary:focus-visible,[tabindex="-1"]:focus-visible{outline:3px solid #387b89;outline-offset:4px}
 .label{font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:650;color:var(--muted)}
 .file-outcome { background: #fff7eb; border: 1px solid #e9d3b7; padding: 24px; border-radius: 12px; }
 .file-outcome h2 { font-size: clamp(24px, 4vw, 38px); }

@@ -1,8 +1,8 @@
 # Research Integrity Agent
 
-A prototype evidence-gathering assistant for expert integrity reviewers. It collects
-identifier-linked open artifacts, runs deterministic checks, and produces local HTML and JSON
-reports. It does not assess intent or decide whether a person committed misconduct.
+Research evidence toolkit for expert reviewers. Trace OpenAlex-linked records, deterministic checks and publisher notices into local HTML and JSON reports.
+
+[Read a report](docs/READING_REPORTS.md) · [Inspect the evaluation](docs/EVALUATION.md)
 
 **Anomalies are not proof of misconduct. Findings require expert human review.**
 

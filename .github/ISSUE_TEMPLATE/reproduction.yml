@@ -1,0 +1,17 @@
+name: "Report an evidence reconstruction problem"
+description: "Use a public or synthetic fixture and describe which evidence ID could not be reproduced. Do not identify or accuse an individual."
+body:
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Input and steps
+      description: "Use a public or synthetic fixture and describe which evidence ID could not be reproduced. Do not identify or accuse an individual."
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and observed result
+      description: Include the project version or commit you used.
+    validations:
+      required: true
